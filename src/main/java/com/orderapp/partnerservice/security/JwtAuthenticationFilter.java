@@ -2,6 +2,7 @@ package com.orderapp.partnerservice.security;
 
 import com.orderapp.partnerservice.entity.partnerdb.Partner;
 import com.orderapp.partnerservice.repository.partnerdb.PartnerRepository;
+import com.orderapp.partnerservice.repository.partnerdb.TokenBlacklistRepository;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -23,46 +24,58 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
     private final JwtService jwtService;
     private final PartnerRepository partnerRepository;
+    private final TokenBlacklistRepository tokenBlacklistRepository;
 
     @Override
-    protected void doFilterInternal(HttpServletRequest request,
-                                    HttpServletResponse response,
-                                    FilterChain filterChain)
-            throws ServletException, IOException {
+    protected void doFilterInternal(
+            HttpServletRequest request,
+            HttpServletResponse response,
+            FilterChain filterChain
+    ) throws ServletException, IOException {
+
 
         String authHeader = request.getHeader("Authorization");
-
         if (authHeader == null || !authHeader.startsWith("Bearer ")) {
-            // Không có token -> cho qua, để SecurityConfig xử lý rule permitAll / authenticated
             filterChain.doFilter(request, response);
             return;
         }
 
-        String token = authHeader.substring(7); // bỏ "Bearer "
-        if (!jwtService.isTokenValid(token)) {
+        String token = authHeader.substring(7);
+
+        // Nếu token đã bị blacklist thì coi như chưa đăng nhập
+        if (tokenBlacklistRepository.existsByToken(token)) {
             filterChain.doFilter(request, response);
             return;
         }
 
-        String partnerId = jwtService.extractPartnerId(token);
+        String subject;
+        try {
+            subject = jwtService.extractSubject(token);
+        } catch (Exception ex) {
+            filterChain.doFilter(request, response);
+            return;
+        }
 
-        // Nếu SecurityContext chưa có auth thì set
-        if (partnerId != null && SecurityContextHolder.getContext().getAuthentication() == null) {
-            Optional<Partner> optionalPartner = partnerRepository.findById(partnerId);
-            if (optionalPartner.isPresent()) {
+        if (subject != null && SecurityContextHolder.getContext().getAuthentication() == null) {
+            Optional<Partner> optionalPartner =
+                    partnerRepository.findByIdAndDeletedAtIsNull(subject);
+
+            if (optionalPartner.isPresent() && jwtService.isAccessToken(token)
+                    && jwtService.validateAccessToken(token, optionalPartner.get())) {
+
                 Partner partner = optionalPartner.get();
 
-                UsernamePasswordAuthenticationToken authentication =
+                UsernamePasswordAuthenticationToken authToken =
                         new UsernamePasswordAuthenticationToken(
-                                partner, // principal
+                                partner,
                                 null,
-                                List.of() // tạm thời chưa dùng role/authority
+                                List.of() // nếu có Role thì map vào đây
                         );
-                authentication.setDetails(
+                authToken.setDetails(
                         new WebAuthenticationDetailsSource().buildDetails(request)
                 );
 
-                SecurityContextHolder.getContext().setAuthentication(authentication);
+                SecurityContextHolder.getContext().setAuthentication(authToken);
             }
         }
 

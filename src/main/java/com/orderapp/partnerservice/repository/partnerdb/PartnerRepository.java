@@ -8,4 +8,8 @@ import java.util.Optional;
 public interface PartnerRepository extends JpaRepository<Partner, String> {
 
     Optional<Partner> findByPhoneAndPasswordAndDeletedAtIsNull(String phone, String password);
+
+    Optional<Partner> findByIdAndDeletedAtIsNull(String id);
+
+    Optional<Partner> findByPhoneAndDeletedAtIsNull(String phone);
 }

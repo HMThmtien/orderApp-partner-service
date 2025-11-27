@@ -1,15 +1,19 @@
 package com.orderapp.partnerservice.dto.auth;
 
-import com.orderapp.partnerservice.dto.partner.PartnerDto;
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.NoArgsConstructor;
 
+/**
+ * Response chuẩn cho mọi auth API:
+ * - accessToken: dùng để gọi API bình thường
+ * - refreshToken: dùng để gọi /auth/refresh
+ */
+@Data
+@NoArgsConstructor
+@AllArgsConstructor
 public class AuthResponse {
+
     private String accessToken;
-
-    public AuthResponse(String accessToken, PartnerDto user) {
-        this.accessToken = accessToken;
-    }
-
-    public String getAccessToken() { return accessToken; }
-    public void setAccessToken(String accessToken) { this.accessToken = accessToken; }
-
+    private String refreshToken;
 }

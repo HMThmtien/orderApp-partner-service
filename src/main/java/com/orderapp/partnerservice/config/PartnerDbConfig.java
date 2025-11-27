@@ -47,7 +47,8 @@ public class PartnerDbConfig {
     ) {
         return builder
                 .dataSource(dataSource)
-                .packages("com.orderapp.partnerservice.entity.partnerdb")
+                .packages("com.orderapp.partnerservice.entity.partnerdb"
+                       )
                 .persistenceUnit("partnerPU")
                 .build();
     }
