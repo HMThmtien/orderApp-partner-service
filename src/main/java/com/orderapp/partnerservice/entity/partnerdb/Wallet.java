@@ -29,7 +29,6 @@ public class Wallet {
     @Column(name = "access_code", length = 6)
     private String accessCode;
 
-    // Các trường khác như failed_attempts, lockout_until... (để sau)
 
     @Column(name = "created_at")
     private LocalDateTime createdAt;
