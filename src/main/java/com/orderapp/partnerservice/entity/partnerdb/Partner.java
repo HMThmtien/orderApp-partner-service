@@ -4,6 +4,8 @@ import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -30,14 +32,8 @@ public class Partner {
     @Column(nullable = false)
     private String password;
 
-    @Column(length = 20)
-    private String status;       // PENDING / ACTIVE / SUSPENDED...
-
     @Column(name = "is_verified")
     private Boolean verified;
-
-    @Column(length = 50)
-    private String type;         // SHOE_CLEANING,...
 
     @Column(name = "referral_code")
     private String referralCode;
@@ -60,15 +56,36 @@ public class Partner {
     @Column(name = "deleted_at")
     private LocalDateTime deletedAt;
 
+    @Column(columnDefinition = "TEXT")
+    private String avatar;
+
+    @Column(name = "date_of_birth")
+    private LocalDate dateOfBirth;
+
+    // Lưu JSON dưới dạng String
+    @JdbcTypeCode(SqlTypes.JSON)
+    @Column(name = "operating_hours", columnDefinition = "jsonb")
+    private String operatingHours;
+
+    @Enumerated(EnumType.STRING)
+    @Column(columnDefinition = "VARCHAR(20) DEFAULT 'PENDING'")
+    private PartnerStatus status;
+
+    @Enumerated(EnumType.STRING)
+    @Column(columnDefinition = "VARCHAR(20) DEFAULT 'SHOE_CLEANING'")
+    private PartnerType type;
+
+    public enum PartnerStatus {
+        PENDING, ACTIVE, INACTIVE, SUSPENDED
+    }
+
+    public enum PartnerType {
+        SHOE_CLEANING, OTHER
+    }
+
     // region getter/setter (generate bằng IDE)
-    public String getId() {
-        return id;
-    }
-
-    public void setId(String id) {
-        this.id = id;
-    }
-
+    public String getId() {return id;}
+    public void setId(String id) {this.id = id;}
 
     public String getName() { return name; }
     public void setName(String name) { this.name = name; }
@@ -82,14 +99,10 @@ public class Partner {
     public String getPassword() { return password; }
     public void setPassword(String password) { this.password = password; }
 
-    public String getStatus() { return status; }
-    public void setStatus(String status) { this.status = status; }
 
     public Boolean getVerified() { return verified; }
     public void setVerified(Boolean verified) { this.verified = verified; }
 
-    public String getType() { return type; }
-    public void setType(String type) { this.type = type; }
 
     public String getReferralCode() { return referralCode; }
     public void setReferralCode(String referralCode) { this.referralCode = referralCode; }

@@ -76,9 +76,14 @@ public class AuthController {
         dto.setName(partner.getName());
         dto.setPhone(partner.getPhone());
         dto.setEmail(partner.getEmail());
-        dto.setStatus(partner.getStatus());
+        if (partner.getStatus() != null) {
+            dto.setStatus(partner.getStatus().name());
+        }
         dto.setVerified(partner.getVerified());
-        dto.setType(partner.getType());
+
+        if (partner.getType() != null) {
+            dto.setType(partner.getType().name());
+        }
         return dto;
     }
 
