@@ -10,8 +10,10 @@ import com.orderapp.partnerservice.repository.partnerdb.TokenBlacklistRepository
 import com.orderapp.partnerservice.security.JwtService;
 import com.orderapp.partnerservice.service.auth.AuthService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.time.LocalDateTime;
 import java.time.ZoneId;
@@ -31,7 +33,7 @@ public class AuthServiceImpl implements AuthService {
     public AuthResponse login(LoginRequest request) {
         Partner partner = partnerRepository
                 .findByPhoneAndPasswordAndDeletedAtIsNull(request.getPhone(), request.getPassword())
-                .orElseThrow(() -> new RuntimeException("Sai số điện thoại hoặc mật khẩu"));
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Sai số điện thoại hoặc mật khẩu"));
 
         partner.setLastLoginDate(LocalDateTime.now());
         partner.setLogin(true);
